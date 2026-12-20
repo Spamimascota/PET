@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veterinaria & Spa Mi Mascota — Panel de Administración</title>
+  <style>
+    :root {
+      --bg-a: #00b8c4;
+      --bg-b: #0b84b8;
+      --card: #ffffff;
+      --card-soft: #f4fbfd;
+      --text: #0f293a;
+      --muted: #4b6b7e;
+      --border: #d7e9f0;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --cyan: #0284c7;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-a) 0%, #10a6bd 52%, var(--bg-b) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 56px;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    .login-card {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 16px 36px rgba(4, 34, 52, 0.22);
+    }
+
+    .login-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .login-logo, .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      flex-shrink: 0;
+    }
+
+    .login-title { font-size: 1.15rem; font-weight: 800; }
+    .login-sub { font-size: 0.84rem; color: var(--muted); }
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    input[type="number"],
+    input[type="time"],
+    select {
+      width: 100%;
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--teal);
+      background: #ffffff;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: linear-gradient(135deg, #0d9488, #0284c7); color: #ffffff; }
+    .btn-full { width: 100%; padding: 12px; }
+    .btn-soft { background: var(--card-soft); color: var(--text); border: 1.5px solid var(--border); }
+    .btn-danger { background: var(--err-bg); color: var(--err-text); }
+    .btn-ok { background: var(--ok-bg); color: var(--ok-text); }
+
+    .err-text {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .err-text.show { display: block; }
+
+    .app-shell { display: none; }
+    .app-shell.show { display: block; }
+
+    .topbar {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px 22px;
+      box-shadow: 0 12px 30px rgba(4, 34, 52, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .status-chip {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e6f7f5;
+      color: var(--teal-dark);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 24px rgba(4, 34, 52, 0.13);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--teal-dark);
+      box-shadow: 0 6px 18px rgba(4, 34, 52, 0.15);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(4, 34, 52, 0.15);
+    }
+
+    .panel.active { display: block; }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-h { font-size: 1.12rem; font-weight: 800; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: var(--card-soft); font-weight: 800; color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .b-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .b-err { background: var(--err-bg); color: var(--err-text); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .list-stack { display: grid; gap: 10px; }
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      flex-wrap: wrap;
+    }
+
+    .item-main { font-weight: 700; font-size: 0.92rem; }
+    .item-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .turno-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card-soft);
+    }
+    .turno-row .t-name { font-weight: 800; font-size: 0.85rem; }
+    @media (max-width: 560px) {
+      .turno-row { grid-template-columns: 1fr 1fr; }
+      .turno-row .t-name { grid-column: 1 / -1; }
+    }
+
+    /* Modal para registrar el valor cobrado al marcar como atendida */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 41, 58, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(4, 34, 52, 0.28);
+    }
+
+    .modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--text);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(4, 34, 52, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 130;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="loginBox" class="login-card">
+    <div class="login-head">
+      <img src="logo.png" alt="Logo" class="login-logo" />
+      <div>
+        <div class="login-title">Panel Administrativo</div>
+        <div class="login-sub">Veterinaria &amp; Spa Mi Mascota</div>
+      </div>
+    </div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="userInp">Usuario</label>
+        <input type="text" id="userInp" required autocomplete="username" placeholder="Usuario administrador" />
+      </div>
+      <div class="field">
+        <label for="passInp">Contraseña</label>
+        <input type="password" id="passInp" required autocomplete="current-password" placeholder="Contraseña" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Iniciar sesión</button>
+      <div id="loginErr" class="err-text">Usuario o contraseña incorrectos.</div>
+    </form>
+  </div>
+
+  <div id="appShell" class="wrap app-shell">
+    <div class="topbar">
+      <div class="brand-row">
+        <img src="logo.png" alt="Logo" class="brand-logo" />
+        <div>
+          <div style="font-weight: 800; font-size: 1.15rem;">Veterinaria &amp; Spa Mi Mascota — Admin</div>
+          <div style="font-size: 0.84rem; color: var(--muted);">Gestión de citas, bloqueos, horarios e ingresos reales</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <span id="syncChip" class="status-chip">Listo</span>
+        <button type="button" id="btnSync" class="btn btn-soft">Sincronizar</button>
+        <a href="index.html" class="btn btn-soft" style="text-decoration: none;">Ver web clientes</a>
+        <button type="button" id="btnLogout" class="btn btn-danger">Salir</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Citas activas</div>
+        <div id="kpiCitas" class="kpi-val">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Citas atendidas</div>
+        <div id="kpiAtendidas" class="kpi-val">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Ingresos cobrados</div>
+        <div id="kpiIngresos" class="kpi-val">$0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Fechas bloqueadas</div>
+        <div id="kpiBloqueos" class="kpi-val">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="citas">Citas</button>
+      <button type="button" class="tab-btn" data-tab="bloqueos">Bloqueos de fecha</button>
+      <button type="button" class="tab-btn" data-tab="horarios">Horario del día</button>
+      <button type="button" class="tab-btn" data-tab="usuarios">Usuarios admin</button>
+    </div>
+
+    <section id="tab-citas" class="panel active">
+      <div class="panel-top">
+        <div class="panel-h">Agenda de citas (al marcar Atendida registras el valor real cobrado)</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="date" id="filtroFecha" style="width: auto;" />
+          <button type="button" id="btnLimpiarFiltro" class="btn btn-soft">Todas las fechas</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Turno</th>
+              <th>Hora</th>
+              <th>Mascota</th>
+              <th>Dueño</th>
+              <th>WhatsApp</th>
+              <th>Servicio</th>
+              <th>Notas</th>
+              <th>Valor cobrado</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="citasBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-bloqueos" class="panel">
+      <div class="panel-h" style="margin-bottom: 14px;">Bloquear o desbloquear fechas</div>
+      <div class="grid-2">
+        <form id="formBloqueo">
+          <div class="field">
+            <label for="bloqFecha">Fecha</label>
+            <input type="date" id="bloqFecha" required />
+          </div>
+          <div class="field">
+            <label for="bloqMotivo">Motivo</label>
+            <input type="text" id="bloqMotivo" required placeholder="Ej. Capacitación o festivo" />
+          </div>
+          <button type="submit" class="btn btn-primary">Guardar bloqueo</button>
+        </form>
+
+        <div id="bloqueosList" class="list-stack"></div>
+      </div>
+    </section>
+
+    <section id="tab-horarios" class="panel">
+      <div class="panel-h" style="margin-bottom: 6px;">Horario y turnos por día</div>
+      <div class="item-sub" style="margin-bottom: 14px;">Elige un día, cambia las horas de cada turno o agrega turnos extra. Se aplica solo a ese día y se ve de inmediato en la web de clientes.</div>
+      <div class="grid-2">
+        <div>
+          <div class="field">
+            <label for="horFecha">Fecha</label>
+            <input type="date" id="horFecha" />
+          </div>
+          <div id="horEstado" class="item-sub" style="margin-bottom: 10px;"></div>
+          <div id="horEditor" class="list-stack"></div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+            <button type="button" id="btnAddTurno" class="btn btn-soft">+ Agregar turno</button>
+            <button type="button" id="btnGuardarHorario" class="btn btn-primary">Guardar solo este día</button>
+            <button type="button" id="btnGuardarHorarioGeneral" class="btn btn-soft">Aplicar a todos los días</button>
+            <button type="button" id="btnResetHorario" class="btn btn-danger">Restablecer estándar</button>
+          </div>
+        </div>
+        <div>
+          <div class="item-main" style="margin-bottom: 8px;">Días con horario personalizado</div>
+          <div id="horResumen" class="list-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-usuarios" class="panel">
+      <div class="panel-h" style="margin-bottom: 14px;">Usuarios administradores</div>
+      <div class="grid-2">
+        <form id="formUsuario">
+          <div class="field">
+            <label for="newUser">Nuevo usuario</label>
+            <input type="text" id="newUser" required placeholder="Ej. Valentina" />
+          </div>
+          <div class="field">
+            <label for="newPass">Contraseña</label>
+            <input type="password" id="newPass" required placeholder="Contraseña" />
+          </div>
+          <button type="submit" class="btn btn-primary">Agregar usuario</button>
+        </form>
+
+        <div id="usuariosList" class="list-stack"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal para registrar el cobro real al marcar una cita como Atendida -->
+  <div id="modalCobro" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title">Registrar valor de la cita</div>
+      <div id="modalCobroSub" class="modal-sub">Ingresa el valor final cobrado antes de sumar a ingresos.</div>
+      <form id="formCobro">
+        <div class="field">
+          <label for="valorCobroInp">Valor final cobrado (COP)</label>
+          <input type="number" id="valorCobroInp" min="0" step="1000" required placeholder="Ej. 50000" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelarCobro" class="btn btn-soft">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar y marcar Atendida</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // PEGA AQUÍ LA URL DE TU NUEVO GOOGLE APPS SCRIPT (la misma que en index.html)
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwab5sQNrMv9ZThwljt9OnJZWAXlBfVDrnx_ibFdfKGAIlPB4S_DKELbyeAQArGUGCFxg/exec";
+    const STORAGE_KEY = "mi_mascota_admin_state_v7";
+    const CLIENT_CACHE_KEY = "mi_mascota_clientes_v7";
+    const REQUIRED_VERSION = "2026-12-18-peluqueria";
+
+    const ADMIN_TOKEN_KEY = "mi_mascota_admin_token_v1";
+    let adminToken = sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
+    let intentosFallidos = 0;
+    let bloqueadoHasta = 0;
+
+    let state = {
+      citas: [],
+      bloqueos: [],
+      horarios: [],
+      usuarios: []
+    };
+
+    let idxCobroPendiente = null;
+    let lastServerVersion = null;
+
+    const loginBox = document.getElementById("loginBox");
+    const appShell = document.getElementById("appShell");
+    const loginForm = document.getElementById("loginForm");
+    const loginErr = document.getElementById("loginErr");
+    const syncChip = document.getElementById("syncChip");
+    const toastEl = document.getElementById("toast");
+    const modalCobro = document.getElementById("modalCobro");
+    const valorCobroInp = document.getElementById("valorCobroInp");
+    const modalCobroSub = document.getElementById("modalCobroSub");
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 3000);
+    }
+
+    function escHtml(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function money(v) {
+      return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+      }).format(Number(v) || 0);
+    }
+
+    function normFecha(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      return s;
+    }
+
+    function normTurno(val) {
+      const s = String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const map = {
+        "turno 1": "Turno 1", "t1": "Turno 1",
+        "turno 2": "Turno 2", "t2": "Turno 2",
+        "turno 3": "Turno 3", "t3": "Turno 3",
+        "turno 4": "Turno 4", "t4": "Turno 4",
+        "turno 5": "Turno 5", "t5": "Turno 5"
+      };
+      return map[s] || String(val || "").trim();
+    }
+
+    function esCancelada(c) {
+      const est = String(c.Estado ?? c.estado ?? "Agendada").trim().toLowerCase();
+      return est === "cancelada" || est === "cancelado" || est === "anulada" || est === "anulado" || est === "libre";
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(CLIENT_CACHE_KEY, JSON.stringify({
+          citas: state.citas,
+          bloqueos: state.bloqueos,
+          horarios: state.horarios
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p && typeof p === "object") {
+          if (Array.isArray(p.citas)) state.citas = p.citas;
+          if (Array.isArray(p.bloqueos)) state.bloqueos = p.bloqueos;
+          if (Array.isArray(p.horarios)) state.horarios = p.horarios;
+          if (Array.isArray(p.usuarios) && p.usuarios.length) state.usuarios = p.usuarios;
+        }
+      } catch (_) {}
+    }
+
+    async function sendAction(payload) {
+      if (!GAS_URL || GAS_URL.includes("PEGA_AQUI")) return { ok: null, error: "Sin URL de Apps Script" };
+      const body = adminToken ? { ...payload, token: adminToken } : payload;
+      try {
+        const r = await fetch(GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body),
+          redirect: "follow"
+        });
+        return await r.json();
+      } catch (err) {
+        return { ok: null, error: String(err) };
+      }
+    }
+
+    async function syncFromSheet(opts) {
+      const silent = !!(opts && opts.silent === true);
+      if (!GAS_URL || GAS_URL.includes("PEGA_AQUI")) {
+        syncChip.textContent = "Configura GAS_URL";
+        return;
+      }
+      syncChip.textContent = "Sincronizando...";
+      try {
+        const r = await fetch(GAS_URL, { method: "GET", cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP");
+        const data = await r.json();
+        if (data && typeof data === "object") {
+          if (Array.isArray(data.citas)) state.citas = data.citas;
+          if (Array.isArray(data.bloqueos)) state.bloqueos = data.bloqueos;
+          if (Array.isArray(data.horarios)) state.horarios = data.horarios;
+          lastServerVersion = data.version || null;
+          saveState();
+          renderAll();
+          syncChip.textContent = lastServerVersion === REQUIRED_VERSION ? "Sincronizado" : "Sincronizado (verifica versión)";
+          if (!silent) toast("Datos sincronizados con Google Sheets");
+          return;
+        }
+      } catch (_) {}
+      syncChip.textContent = "Modo local";
+    }
+
+    function renderKPIs() {
+      const activas = state.citas.filter(c => !esCancelada(c) && String(c.Estado ?? c.estado ?? "").toLowerCase() !== "atendida");
+      const atendidas = state.citas.filter(c => String(c.Estado ?? c.estado ?? "").toLowerCase() === "atendida");
+      const ingresosCobrados = atendidas.reduce((acc, c) => acc + (Number(c.Precio ?? c.precio ?? 0) || 0), 0);
+      const bloqActivos = state.bloqueos.filter(b => b.Bloqueado !== false && String(b.Bloqueado ?? "true").toLowerCase() !== "false");
+
+      document.getElementById("kpiCitas").textContent = String(activas.length);
+      document.getElementById("kpiAtendidas").textContent = String(atendidas.length);
+      document.getElementById("kpiIngresos").textContent = money(ingresosCobrados);
+      document.getElementById("kpiBloqueos").textContent = String(bloqActivos.length);
+    }
+
+    function renderCitas() {
+      const tbody = document.getElementById("citasBody");
+      const fFiltro = document.getElementById("filtroFecha").value;
+      const lista = state.citas
+        .map((cita, originalIdx) => ({ cita, originalIdx }))
+        .filter(({ cita }) => !fFiltro || normFecha(cita.Fecha ?? cita.fecha ?? "") === fFiltro);
+
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--muted);">No hay citas para mostrar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(({ cita: c, originalIdx }) => {
+        const est = String(c.Estado ?? c.estado ?? "Agendada");
+        const cancelada = esCancelada(c);
+        const lower = est.toLowerCase();
+        const badgeCls = lower === "atendida" ? "b-ok" : (cancelada ? "b-err" : "b-warn");
+        const estadoTexto = cancelada ? `${est} (Cupo libre)` : est;
+        const valorNum = Number(c.Precio ?? c.precio ?? 0) || 0;
+        const valorTexto = lower === "atendida" ? money(valorNum) : (valorNum > 0 ? money(valorNum) : "Por confirmar");
+        const notas = String(c.Observaciones ?? c.observaciones ?? "").trim();
+
+        return `
+          <tr>
+            <td>${normFecha(c.Fecha ?? c.fecha ?? "")}</td>
+            <td>${normTurno(c.Turno ?? c.turno ?? "")}</td>
+            <td>${c.Hora ?? c.hora ?? ""}</td>
+            <td>${escHtml(c.Mascota ?? c.mascota ?? "")}</td>
+            <td>${escHtml(c.Dueno ?? c.dueno ?? "")}</td>
+            <td>${escHtml(c.WhatsApp ?? c.whatsapp ?? "")}</td>
+            <td>${c.Servicio ?? c.servicio ?? "Servicio de Peluquería Canina y Felina"}</td>
+            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(notas)}">${escHtml(notas) || "—"}</td>
+            <td><strong>${valorTexto}</strong></td>
+            <td><span class="badge ${badgeCls}">${estadoTexto}</span></td>
+            <td>
+              <button type="button" class="btn btn-ok" style="padding:5px 9px;font-size:0.78rem;" onclick="abrirModalCobro(${originalIdx})">Atendida</button>
+              <button type="button" class="btn btn-danger" style="padding:5px 9px;font-size:0.78rem;" onclick="cancelarYLiberar(${originalIdx})">Cancelar y liberar</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    window.abrirModalCobro = function(idx) {
+      const c = state.citas[idx];
+      if (!c) return;
+      idxCobroPendiente = idx;
+      const actual = Number(c.Precio ?? c.precio ?? 0) || "";
+      valorCobroInp.value = actual;
+      modalCobroSub.textContent = `Mascota: ${escHtml(c.Mascota ?? c.mascota ?? "")} — Dueño: ${escHtml(c.Dueno ?? c.dueno ?? "")} (${normFecha(c.Fecha ?? c.fecha ?? "")} ${normTurno(c.Turno ?? c.turno ?? "")}).`;
+      modalCobro.classList.add("show");
+      setTimeout(() => valorCobroInp.focus(), 80);
+    };
+
+    document.getElementById("btnCancelarCobro").addEventListener("click", () => {
+      modalCobro.classList.remove("show");
+      idxCobroPendiente = null;
+    });
+
+    document.getElementById("formCobro").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (idxCobroPendiente === null) return;
+      const c = state.citas[idxCobroPendiente];
+      if (!c) return;
+
+      const precioFinal = Number(valorCobroInp.value) || 0;
+      c.Estado = "Atendida";
+      c.estado = "Atendida";
+      c.Precio = precioFinal;
+      c.precio = precioFinal;
+
+      modalCobro.classList.remove("show");
+      idxCobroPendiente = null;
+      saveState();
+      renderAll();
+
+      await sendAction({
+        action: "updateEstado",
+        id: c.ID ?? c.id ?? "",
+        fecha: normFecha(c.Fecha ?? c.fecha ?? ""),
+        turno: normTurno(c.Turno ?? c.turno ?? ""),
+        estado: "Atendida",
+        precio: precioFinal
+      });
+      toast(`Cita marcada como Atendida y registrada por ${money(precioFinal)}`);
+    });
+
+    window.cancelarYLiberar = async function(idx) {
+      const c = state.citas[idx];
+      if (!c) return;
+      const fecha = normFecha(c.Fecha ?? c.fecha ?? "");
+      const turno = normTurno(c.Turno ?? c.turno ?? "");
+      const id = c.ID ?? c.id ?? "";
+
+      c.Estado = "Cancelada";
+      c.estado = "Cancelada";
+      saveState();
+      renderAll();
+
+      await sendAction({
+        action: "cancelarCita",
+        id,
+        fecha,
+        turno,
+        estado: "Cancelada",
+        liberarTurno: true
+      });
+      toast(`Cita cancelada: ${turno} (${fecha}) ahora está libre para otra clienta`);
+    };
+
+    function renderBloqueos() {
+      const box = document.getElementById("bloqueosList");
+      if (!state.bloqueos.length) {
+        box.innerHTML = `<div class="item-sub">No hay fechas bloqueadas.</div>`;
+        return;
+      }
+      box.innerHTML = state.bloqueos.map((b, i) => `
+        <div class="item-card">
+          <div>
+            <div class="item-main">${normFecha(b.Fecha ?? b.fecha ?? "")}</div>
+            <div class="item-sub">${escHtml(b.Motivo ?? b.motivo ?? "Bloqueada")}</div>
+          </div>
+          <button type="button" class="btn btn-danger" style="padding:6px 11px;font-size:0.8rem;" onclick="eliminarBloqueo(${i})">Quitar</button>
+        </div>`).join("");
+    }
+
+    window.eliminarBloqueo = async function(i) {
+      const b = state.bloqueos[i];
+      if (!b) return;
+      const fecha = normFecha(b.Fecha ?? b.fecha ?? "");
+      const motivo = String(b.Motivo ?? b.motivo ?? "").trim();
+      state.bloqueos.splice(i, 1);
+      saveState();
+      renderAll();
+      await sendAction({ action: "deleteBloqueo", fecha, motivo });
+      toast("Bloqueo eliminado");
+    };
+
+    function renderUsuarios() {
+      const box = document.getElementById("usuariosList");
+      box.innerHTML = state.usuarios.map((u, i) => `
+        <div class="item-card">
+          <div>
+            <div class="item-main">${u.user}</div>
+            <div class="item-sub">Administrador</div>
+          </div>
+          ${state.usuarios.length > 1 ? `<button type="button" class="btn btn-danger" style="padding:6px 11px;font-size:0.8rem;" onclick="eliminarUsuario(${i})">Quitar</button>` : ""}
+        </div>`).join("");
+    }
+
+    window.eliminarUsuario = function(i) {
+      if (state.usuarios.length <= 1) return;
+      state.usuarios.splice(i, 1);
+      saveState();
+      renderUsuarios();
+      toast("Usuario eliminado");
+    };
+
+    function renderAll() {
+      renderKPIs();
+      renderCitas();
+      renderBloqueos();
+      renderUsuarios();
+      renderHorariosResumen();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ahora = Date.now();
+      if (ahora < bloqueadoHasta) {
+        const seg = Math.ceil((bloqueadoHasta - ahora) / 1000);
+        loginErr.textContent = `Demasiados intentos. Espera ${seg} s.`;
+        loginErr.classList.add("show");
+        return;
+      }
+
+      const u = document.getElementById("userInp").value.trim();
+      const p = document.getElementById("passInp").value;
+      const res = await sendAction({ action: "login", user: u, pass: p });
+
+      if (!res || !res.ok || !res.token) {
+        intentosFallidos += 1;
+        if (intentosFallidos >= 5) {
+          bloqueadoHasta = Date.now() + 5 * 60 * 1000;
+          intentosFallidos = 0;
+        }
+        loginErr.textContent = "Usuario o contraseña incorrectos.";
+        loginErr.classList.add("show");
+        return;
+      }
+
+      intentosFallidos = 0;
+      adminToken = res.token;
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, adminToken);
+      loginErr.classList.remove("show");
+      loginBox.style.display = "none";
+      appShell.classList.add("show");
+      renderAll();
+      syncFromSheet({ silent: true });
+
+      if (window._adminSyncTimer) clearInterval(window._adminSyncTimer);
+      window._adminSyncTimer = setInterval(() => {
+        if (document.hidden) return;
+        if (!appShell.classList.contains("show")) return;
+        if (modalCobro.classList.contains("show")) return;
+        const active = document.activeElement;
+        const escribiendo = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT");
+        if (escribiendo) return;
+        syncFromSheet({ silent: true });
+      }, 10000);
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      if (window._adminSyncTimer) { clearInterval(window._adminSyncTimer); window._adminSyncTimer = null; }
+      adminToken = "";
+      try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch (_) {}
+      appShell.classList.remove("show");
+      loginBox.style.display = "block";
+      document.getElementById("passInp").value = "";
+    });
+
+    document.getElementById("btnSync").addEventListener("click", () => syncFromSheet({ silent: false }));
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.getElementById("filtroFecha").addEventListener("change", renderCitas);
+    document.getElementById("btnLimpiarFiltro").addEventListener("click", () => {
+      document.getElementById("filtroFecha").value = "";
+      renderCitas();
+    });
+
+    document.getElementById("formBloqueo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fecha = normFecha(document.getElementById("bloqFecha").value);
+      const motivo = document.getElementById("bloqMotivo").value.trim();
+      if (!fecha || !motivo) return;
+      const bloqueos = { Fecha: fecha, Motivo: motivo, Bloqueado: true };
+      state.bloqueos.push(bloqueos);
+      saveState();
+      renderAll();
+      e.target.reset();
+      await sendAction({ action: "addBloqueo", bloqueo: bloqueos });
+      toast("Bloqueo guardado");
+    });
+
+    document.getElementById("formUsuario").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("newUser").value.trim();
+      const pass = document.getElementById("newPass").value;
+      if (!user || !pass) return;
+      state.usuarios.push({ user, pass });
+      saveState();
+      renderUsuarios();
+      e.target.reset();
+      toast("Usuario agregado");
+    });
+
+    // ===== Horario por día =====
+    const TURNOS_DEFAULT = [
+      { id: "Turno 1", ini: "07:30", fin: "09:30" },
+      { id: "Turno 2", ini: "09:45", fin: "11:45" },
+      { id: "Turno 3", ini: "12:00", fin: "14:00" },
+      { id: "Turno 4", ini: "14:15", fin: "16:15" },
+      { id: "Turno 5", ini: "16:30", fin: "18:30" }
+    ];
+    let editorTurnos = [];
+    const p2 = n => String(n).padStart(2, "0");
+    const horFechaEl = document.getElementById("horFecha");
+
+    function parseHora(h) {
+      const m = String(h || "").match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
+      return m ? { ini: p2(m[1]) + ":" + m[2], fin: p2(m[3]) + ":" + m[4] } : { ini: "", fin: "" };
+    }
+    function aMin(t) { const m = String(t || "").match(/^(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; }
+    function deMin(n) { n = Math.max(0, Math.min(n, 23 * 60 + 59)); return p2(Math.floor(n / 60)) + ":" + p2(n % 60); }
+    function filasHorario(f) { return state.horarios.filter(h => normFecha(h.Fecha ?? h.fecha ?? "") === f); }
+    function horarioDeFecha(f) {
+      const filas = filasHorario(f);
+      if (!filas.length) return TURNOS_DEFAULT.map(t => ({ ...t }));
+      return filas.map(r => ({ id: normTurno(r.Turno ?? r.turno ?? ""), ...parseHora(r.Hora ?? r.hora ?? "") }))
+        .sort((a, b) => aMin(a.ini) - aMin(b.ini));
+    }
+    function citasActivasDia(f) {
+      return state.citas.filter(c => !esCancelada(c) && normFecha(c.Fecha ?? c.fecha ?? "") === f);
+    }
+    function turnoDeCita(c) { return normTurno(c.Turno ?? c.turno ?? ""); }
+
+    function renderEditorHorario() {
+      const box = document.getElementById("horEditor");
+      const f = horFechaEl.value;
+      if (!f) { box.innerHTML = `<div class="item-sub">Elige una fecha para ver sus turnos.</div>`; return; }
+      const ocupados = new Set(citasActivasDia(f).map(turnoDeCita));
+      box.innerHTML = editorTurnos.map((t, i) => `
+        <div class="turno-row">
+          <div class="t-name">${t.id}${ocupados.has(t.id) ? '<div class="item-sub">con cita</div>' : ""}</div>
+          <input type="time" value="${t.ini}" onchange="editTurno(${i}, 'ini', this.value)" />
+          <input type="time" value="${t.fin}" onchange="editTurno(${i}, 'fin', this.value)" />
+          <button type="button" class="btn btn-danger" style="padding:6px 10px;font-size:0.8rem;" onclick="quitarTurno(${i})">Quitar</button>
+        </div>`).join("") || `<div class="item-sub">Sin turnos: agrega al menos uno.</div>`;
+    }
+
+    function cargarEditorHorario() {
+      const f = horFechaEl.value;
+      const est = document.getElementById("horEstado");
+      if (!f) { editorTurnos = []; est.textContent = ""; renderEditorHorario(); return; }
+      editorTurnos = horarioDeFecha(f);
+      est.textContent = filasHorario(f).length ? "Este día tiene un horario personalizado." : "Este día usa el horario estándar (5 turnos).";
+      renderEditorHorario();
+    }
+
+    window.editTurno = (i, k, v) => { if (editorTurnos[i]) editorTurnos[i][k] = v; };
+    window.quitarTurno = (i) => {
+      const t = editorTurnos[i]; if (!t) return;
+      if (citasActivasDia(horFechaEl.value).some(c => turnoDeCita(c) === t.id)) {
+        toast(`${t.id} tiene una cita activa: cancélala antes de quitarlo`); return;
+      }
+      editorTurnos.splice(i, 1);
+      renderEditorHorario();
+    };
+    window.abrirDiaHorario = (f) => { horFechaEl.value = f; cargarEditorHorario(); };
+
+    function agregarTurno() {
+      if (!horFechaEl.value) { toast("Elige una fecha primero"); return; }
+      const nums = editorTurnos.map(t => parseInt(String(t.id).replace(/\D/g, ""), 10)).filter(n => !isNaN(n));
+      const n = (nums.length ? Math.max(...nums) : 0) + 1;
+      const fines = editorTurnos.map(t => aMin(t.fin)).filter(x => !isNaN(x));
+      const ini = fines.length ? Math.max(...fines) + 15 : 7 * 60 + 30;
+      editorTurnos.push({ id: `Turno ${n}`, ini: deMin(ini), fin: deMin(ini + 120) });
+      renderEditorHorario();
+    }
+
+    function aplicarLocal(f, turnos, restablecer) {
+      state.horarios = state.horarios.filter(h => normFecha(h.Fecha ?? h.fecha ?? "") !== f);
+      if (!restablecer) turnos.forEach(t => state.horarios.push({ Fecha: f, Turno: t.id, Hora: t.hora }));
+      state.citas.forEach(c => {
+        if (normFecha(c.Fecha ?? c.fecha ?? "") === f && !esCancelada(c)) {
+          const t = turnos.find(x => x.id === turnoDeCita(c));
+          if (t) { c.Hora = t.hora; c.hora = t.hora; }
+        }
+      });
+      saveState(); renderAll();
+    }
+
+    async function guardarHorario() {
+      const f = horFechaEl.value;
+      if (!f) { toast("Elige una fecha"); return; }
+      if (!editorTurnos.length) { toast("Agrega al menos un turno"); return; }
+      for (const t of editorTurnos) {
+        const a = aMin(t.ini), b = aMin(t.fin);
+        if (isNaN(a) || isNaN(b)) { toast(`Completa las horas de ${t.id}`); return; }
+        if (b <= a) { toast(`En ${t.id} la hora final debe ser mayor que la inicial`); return; }
+      }
+      const orden = [...editorTurnos].sort((x, y) => aMin(x.ini) - aMin(y.ini));
+      for (let i = 1; i < orden.length; i++) {
+        if (aMin(orden[i].ini) < aMin(orden[i - 1].fin)) { toast(`${orden[i - 1].id} y ${orden[i].id} se cruzan`); return; }
+      }
+      const ids = new Set(orden.map(t => t.id));
+      const huerfana = citasActivasDia(f).find(c => !ids.has(turnoDeCita(c)));
+      if (huerfana) { toast(`${turnoDeCita(huerfana)} tiene una cita activa: no se puede quitar`); return; }
+      const turnos = orden.map(t => ({ id: t.id, hora: `${t.ini} - ${t.fin}` }));
+      aplicarLocal(f, turnos, false);
+      await sendAction({ action: "setHorarioDia", fecha: f, turnos });
+      toast("Horario guardado y visible para clientes");
+    }
+
+    async function restablecerHorario() {
+      const f = horFechaEl.value;
+      if (!f) { toast("Elige una fecha"); return; }
+      if (!filasHorario(f).length) { toast("Ese día ya usa el horario estándar"); return; }
+      const ids = new Set(TURNOS_DEFAULT.map(t => t.id));
+      const huerfana = citasActivasDia(f).find(c => !ids.has(turnoDeCita(c)));
+      if (huerfana) { toast(`${turnoDeCita(huerfana)} tiene una cita activa: cancélala primero`); return; }
+      if (!confirm("¿Volver al horario estándar de 5 turnos para este día?")) return;
+      const turnos = TURNOS_DEFAULT.map(t => ({ id: t.id, hora: `${t.ini} - ${t.fin}` }));
+      aplicarLocal(f, turnos, true);
+      await sendAction({ action: "deleteHorarioDia", fecha: f });
+      toast("Horario estándar restablecido");
+    }
+
+    function renderHorariosResumen() {
+      const box = document.getElementById("horResumen");
+      if (!box) return;
+      const fechas = [...new Set(state.horarios.map(h => normFecha(h.Fecha ?? h.fecha ?? "")).filter(Boolean))].sort();
+      box.innerHTML = fechas.length ? fechas.map(f => `
+        <div class="item-card">
+          <div>
+            <div class="item-main">${f}</div>
+            <div class="item-sub">${filasHorario(f).length} turnos</div>
+          </div>
+          <button type="button" class="btn btn-soft" style="padding:6px 11px;font-size:0.8rem;" onclick="abrirDiaHorario('${f}')">Editar</button>
+        </div>`).join("") : `<div class="item-sub">Todos los días usan el horario estándar.</div>`;
+    }
+
+    horFechaEl.addEventListener("change", cargarEditorHorario);
+    document.getElementById("btnAddTurno").addEventListener("click", agregarTurno);
+    document.getElementById("btnGuardarHorario").addEventListener("click", guardarHorario);
+    const GLOBAL_HORARIO_KEY = "mi_mascota_horario_global_v1";
+
+    async function guardarHorarioGeneral() {
+      if (!editorTurnos.length) { toast("Agrega al menos un turno"); return; }
+      for (const t of editorTurnos) {
+        const a = aMin(t.ini), b = aMin(t.fin);
+        if (isNaN(a) || isNaN(b)) { toast(`Completa las horas de ${t.id}`); return; }
+        if (b <= a) { toast(`En ${t.id} la hora final debe ser mayor que la inicial`); return; }
+      }
+      const orden = [...editorTurnos].sort((x, y) => aMin(x.ini) - aMin(y.ini));
+      for (let i = 1; i < orden.length; i++) {
+        if (aMin(orden[i].ini) < aMin(orden[i - 1].fin)) {
+          toast(`${orden[i - 1].id} y ${orden[i].id} se cruzan`);
+          return;
+        }
+      }
+      if (!confirm("¿Aplicar esta configuración de turnos y horarios a nivel general para todos los días?")) return;
+
+      const turnos = orden.map(t => ({ id: t.id, hora: `${t.ini} - ${t.fin}` }));
+      try { localStorage.setItem(GLOBAL_HORARIO_KEY, JSON.stringify(turnos)); } catch (_) {}
+      await sendAction({ action: "setHorarioGeneral", turnos });
+      toast("Configuración aplicada a nivel general para todos los días");
+    }
+
+    document.getElementById("btnGuardarHorarioGeneral").addEventListener("click", guardarHorarioGeneral);
+    document.getElementById("btnResetHorario").addEventListener("click", restablecerHorario);
+
+    loadState();
+  </script>
+</body>
+</html>

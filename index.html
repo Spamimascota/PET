@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veterinaria & Spa Mi Mascota — Agendar Cita</title>
+  <style>
+    :root {
+      --bg-a: #00b8c4;
+      --bg-b: #0b84b8;
+      --card: #ffffff;
+      --card-soft: #f4fbfd;
+      --text: #0f293a;
+      --muted: #4b6b7e;
+      --border: #d7e9f0;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --cyan: #0284c7;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --busy-bg: #fee2e2;
+      --busy-text: #991b1b;
+    }
+
+    input, select, textarea {
+      box-sizing: border-box;
+      max-width: 100%;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      min-width: 0;
+      display: block;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-a) 0%, #10a6bd 52%, var(--bg-b) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 56px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .top-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 0 12px 30px rgba(4, 34, 52, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      flex-shrink: 0;
+    }
+
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .brand-tag {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e6f7f5;
+      color: var(--teal-dark);
+      border: 1px solid #99f6e4;
+    }
+
+    .btn-ubicacion {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ubicacion:hover {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .ubicacion-drawer {
+      display: none;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 12px 30px rgba(4, 34, 52, 0.15);
+      margin-bottom: 18px;
+      border-left: 5px solid var(--cyan);
+    }
+
+    .ubicacion-drawer.show { display: block; }
+
+    .ubicacion-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .ubicacion-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .ubicacion-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .btn-maps {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #ffffff;
+    }
+
+    .hero-banner {
+      background: linear-gradient(120deg, #0d9488 0%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(4, 34, 52, 0.18);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .hero-banner { grid-template-columns: 1fr; }
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .hero-banner p {
+      font-size: 0.94rem;
+      color: #e0f7fa;
+    }
+
+    .jornada-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.84rem;
+    }
+
+    .jornada-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .jornada-line {
+      color: #f0fdfa;
+      margin-top: 3px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+
+    .info-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 12px 30px rgba(4, 34, 52, 0.14);
+    }
+
+    .info-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--teal-dark);
+    }
+
+    .incluye-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 14px;
+      font-size: 0.89rem;
+      color: var(--text);
+    }
+
+    @media (max-width: 520px) {
+      .incluye-list { grid-template-columns: 1fr; }
+    }
+
+    .incluye-list li {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-weight: 600;
+    }
+
+    .tarifas-list {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .tarifa-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      font-size: 0.89rem;
+      font-weight: 600;
+    }
+
+    .tarifa-item strong {
+      color: var(--teal-dark);
+      font-weight: 800;
+    }
+
+    .nota-variacion {
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 9px 11px;
+      line-height: 1.45;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(4, 34, 52, 0.14);
+    }
+
+    .step-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 3px;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input[type="date"],
+    input[type="text"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      background: var(--card-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--teal);
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .field { margin-bottom: 14px; }
+
+    .servicio-fijo {
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: #e6f7f5;
+      border: 1px solid #99f6e4;
+      color: var(--teal-dark);
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .bloqueo-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--busy-bg);
+      color: var(--busy-text);
+      border: 1px solid #fecaca;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .bloqueo-box.show { display: block; }
+
+    .turnos-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .turno-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .turno-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: #ffffff;
+    }
+
+    .turno-btn.selected {
+      border-color: var(--teal);
+      background: #e6f7f5;
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+    }
+
+    .turno-btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+      background: #f8fafc;
+    }
+
+    .turno-title { font-weight: 800; font-size: 0.94rem; }
+    .turno-hour { font-size: 0.82rem; color: var(--muted); }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-libre {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge-ocupado {
+      background: var(--busy-bg);
+      color: var(--busy-text);
+    }
+
+    .btn-agendar {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-agendar:hover:not(:disabled) { opacity: 0.94; }
+    .btn-agendar:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .msg-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .msg-box.show { display: block; }
+    .msg-box.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .msg-box.err { background: var(--busy-bg); color: var(--busy-text); }
+  
+    details.acordeon > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+    }
+    details.acordeon[open] > summary { margin-bottom: 10px; }
+    details.acordeon > summary::after { content: "Ver"; font-size: 0.78rem; color: var(--teal); font-weight: 800; }
+    details.acordeon[open] > summary::after { content: "Ocultar"; }
+
+    @media (max-width: 640px) {
+      body { padding: 12px 10px 36px; }
+      .top-card { padding: 12px 14px; border-radius: 14px; margin-bottom: 10px; gap: 8px; }
+      .logo-box { width: 44px; height: 44px; border-radius: 10px; }
+      .brand-name { font-size: 1rem; }
+      .brand-tag { font-size: 0.76rem; }
+      .hero-banner { padding: 14px 16px; border-radius: 14px; gap: 10px; margin-bottom: 10px; }
+      .hero-banner h1 { font-size: 1.2rem; margin-bottom: 4px; }
+      .hero-banner p { font-size: 0.82rem; }
+      .jornada-box { padding: 9px 11px; font-size: 0.76rem; }
+      .info-grid { gap: 8px; margin-bottom: 10px; }
+      .info-card { padding: 12px 14px; border-radius: 14px; }
+      .info-title { font-size: 0.92rem; }
+      .panel { padding: 15px 14px; border-radius: 14px; }
+      .turno-btn { padding: 9px 11px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-card">
+      <div class="brand">
+        <div class="logo-box">
+          <img src="logo.png" alt="Logo Veterinaria & Spa Mi Mascota" />
+        </div>
+        <div>
+          <div class="brand-name">Veterinaria &amp; Spa Mi Mascota</div>
+          <div class="brand-tag">Servicio de Peluquería Canina y Felina · Cuidado y bienestar</div>
+        </div>
+      </div>
+      <div class="pill-row">
+        <button type="button" id="btnUbicacion" class="btn-ubicacion">📍 Ver ubicación</button>
+        <span class="pill">Lun–Dom</span>
+      </div>
+    </div>
+
+    <div id="ubicacionDrawer" class="ubicacion-drawer">
+      <div class="ubicacion-head">
+        <div class="ubicacion-title">📍 ¿Dónde estamos ubicados?</div>
+        <button type="button" id="btnCerrarUbicacion" class="btn-ubicacion" style="padding:4px 10px;">Cerrar</button>
+      </div>
+      <!-- Reemplaza el texto y el enlace de Google Maps con tu dirección exacta -->
+      <div class="ubicacion-text" id="direccionTexto">
+        Cl. 5 #8-84, La Hormiga, Valle del Guamuez, Putumayo — Max- Peluquería canina y tienda de mascotas.
+      </div>
+      <a id="mapsLink" class="btn-maps" href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJBZ-weQBDKI4RHKCj5l7ZEGs?entry=gemini&utm_source=gemini&utm_campaign=gem-default" target="_blank" rel="noopener noreferrer">
+        Abrir en Google Maps
+      </a>
+    </div>
+
+    <div class="hero-banner">
+      <div>
+        <span class="hero-kicker">Lun–Dom · 7:30 a. m. – 6:30 p. m.</span>
+        <h1>Peluquería Canina y Felina 🐶🐱</h1>
+        <p>Elige fecha, turno y datos de tu mascota en segundos.</p>
+      </div>
+      <div class="jornada-box">
+        <div class="jornada-title">Jornada estándar</div>
+        <div class="jornada-line">T1 07:30–09:30 · T2 09:45–11:45 · T3 12:00–14:00</div>
+        <div class="jornada-line">T4 14:15–16:15 · T5 16:30–18:30</div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <details class="info-card acordeon">
+        <summary class="info-title">✨ ¿Qué incluye el servicio?</summary>
+        <ul class="incluye-list">
+          <li>🛁 Baño</li>
+          <li>💨 Secado</li>
+          <li>👂 Limpieza de oídos</li>
+          <li>🐾 Corte de uñas</li>
+          <li>🪥 Cepillado dental (si trae su cepillo)</li>
+          <li>🧴 Hidratación de nariz y pulpejos</li>
+          <li>🫧 Cosmética según el pelaje</li>
+          <li>✂️ Corte según raza y pelo</li>
+        </ul>
+      </details>
+
+      <details class="info-card acordeon">
+        <summary class="info-title">💰 Tarifas desde ($30.000 – $90.000)</summary>
+        <div class="tarifas-list">
+          <div class="tarifa-item"><span>🐶 Mini / toy</span><strong>$30.000</strong></div>
+          <div class="tarifa-item"><span>🐶 Pequeño</span><strong>$40.000</strong></div>
+          <div class="tarifa-item"><span>🐩 Mediano</span><strong>$50.000</strong></div>
+          <div class="tarifa-item"><span>🐕 Grande</span><strong>$75.000</strong></div>
+          <div class="tarifa-item"><span>🐕‍🦺 Gigante</span><strong>$90.000</strong></div>
+        </div>
+        <div class="nota-variacion">
+          📌 Valor final al terminar según tamaño, comportamiento y pelaje.
+        </div>
+      </details>
+    </div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="step-tag">Paso 1</div>
+        <div class="panel-title">Elige fecha y turno</div>
+        <div class="panel-sub">Presiona el calendario para escoger más días con citas disponibles.</div>
+
+        <div class="field">
+          <label for="fechaCita">Fecha de atención</label>
+          <input type="date" id="fechaCita" />
+        </div>
+
+        <div id="bloqueoMsg" class="bloqueo-box"></div>
+        <div id="turnosContainer" class="turnos-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="step-tag">Paso 2</div>
+        <div class="panel-title">Datos de la mascota y dueño</div>
+        <div class="panel-sub">Completa la información para reservar tu espacio.</div>
+
+        <form id="formReserva">
+
+          <div class="field">
+            <label for="nombreMascota">Nombre de la mascota</label>
+            <input type="text" id="nombreMascota" required placeholder="Ej. Toby" />
+          </div>
+
+          <div class="field">
+            <label for="nombreDueno">Nombre del dueño</label>
+            <input type="text" id="nombreDueno" required placeholder="Ej. Valentina Ruiz" />
+          </div>
+
+          <div class="field">
+            <label for="telWhatsapp">WhatsApp</label>
+            <input type="tel" id="telWhatsapp" required placeholder="Ej. 3100000000" />
+          </div>
+
+          <div class="field">
+            <label for="notasCita">Descripción o cuidado especial (opcional)</label>
+            <textarea id="notasCita" placeholder="Raza, tamaño aproximado, nudos, alergias o comportamiento..."></textarea>
+          </div>
+
+          <button type="submit" id="btnReservar" class="btn-agendar">Agendar cita</button>
+          <div id="estadoReserva" class="msg-box"></div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ LA URL DE TU NUEVO GOOGLE APPS SCRIPT (al implementar como aplicación web)
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbwab5sQNrMv9ZThwljt9OnJZWAXlBfVDrnx_ibFdfKGAIlPB4S_DKELbyeAQArGUGCFxg/exec";
+    const CACHE_KEY = "mi_mascota_clientes_v8";
+    const GLOBAL_HORARIO_KEY = "mi_mascota_horario_global_v1";
+    const SERVICIO_FIJO = "Servicio de Peluquería Canina y Felina";
+
+    const TURNOS = [
+      { id: "Turno 1", hora: "07:30 - 09:30" },
+      { id: "Turno 2", hora: "09:45 - 11:45" },
+      { id: "Turno 3", hora: "12:00 - 14:00" },
+      { id: "Turno 4", hora: "14:15 - 16:15" },
+      { id: "Turno 5", hora: "16:30 - 18:30" }
+    ];
+
+    function turnoYaPaso(fechaStr, horaRango, margenMinutos = 15) {
+      if (!fechaStr) return false;
+      const ahoraCol = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "America/Bogota" })
+      );
+      const yyyy = ahoraCol.getFullYear();
+      const mm = String(ahoraCol.getMonth() + 1).padStart(2, "0");
+      const dd = String(ahoraCol.getDate()).padStart(2, "0");
+      const hoyStr = `${yyyy}-${mm}-${dd}`;
+
+      if (fechaStr < hoyStr) return true;
+      if (fechaStr > hoyStr) return false;
+
+      const matchInicio = String(horaRango || "").match(/(\d{1,2}):(\d{2})/);
+      if (!matchInicio) return false;
+      const minutosTurno = Number(matchInicio[1]) * 60 + Number(matchInicio[2]) + Number(margenMinutos || 0);
+      const minutosAhora = ahoraCol.getHours() * 60 + ahoraCol.getMinutes();
+      return minutosAhora >= minutosTurno;
+    }
+
+    let datos = { citas: [], bloqueos: [], horarios: [], horarioGlobal: [] };
+    let turnoElegido = null;
+
+    const fechaCita = document.getElementById("fechaCita");
+    const bloqueoMsg = document.getElementById("bloqueoMsg");
+    const turnosContainer = document.getElementById("turnosContainer");
+    const formReserva = document.getElementById("formReserva");
+    const btnReservar = document.getElementById("btnReservar");
+    const estadoReserva = document.getElementById("estadoReserva");
+    const ubicacionDrawer = document.getElementById("ubicacionDrawer");
+
+    document.getElementById("btnUbicacion").addEventListener("click", () => {
+      ubicacionDrawer.classList.toggle("show");
+    });
+    document.getElementById("btnCerrarUbicacion").addEventListener("click", () => {
+      ubicacionDrawer.classList.remove("show");
+    });
+
+    function normFecha(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      return s;
+    }
+
+    function normTurno(val) {
+      const s = String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const map = {
+        "turno 1": "Turno 1", "t1": "Turno 1",
+        "turno 2": "Turno 2", "t2": "Turno 2",
+        "turno 3": "Turno 3", "t3": "Turno 3",
+        "turno 4": "Turno 4", "t4": "Turno 4",
+        "turno 5": "Turno 5", "t5": "Turno 5"
+      };
+      return map[s] || String(val || "").trim();
+    }
+
+    function esCancelada(c) {
+      const est = String(c.Estado ?? c.estado ?? "Agendada").trim().toLowerCase();
+      return est === "cancelada" || est === "cancelado" || est === "anulada" || est === "anulado" || est === "libre";
+    }
+
+    function esDomingo(fStr) {
+      if (!fStr) return false;
+      const [y, m, d] = fStr.split("-").map(Number);
+      return new Date(y, (m || 1) - 1, d || 1).getDay() === 0;
+    }
+
+    function guardarCache() {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(datos)); } catch (_) {}
+    }
+
+    function cargarCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (p && typeof p === "object") {
+          datos.citas = Array.isArray(p.citas) ? p.citas : [];
+          datos.bloqueos = Array.isArray(p.bloqueos) ? p.bloqueos : [];
+          datos.horarios = Array.isArray(p.horarios) ? p.horarios : [];
+          datos.horarioGlobal = Array.isArray(p.horarioGlobal) ? p.horarioGlobal : [];
+        }
+      } catch (_) {}
+    }
+
+    function buscarBloqueo(fStr) {
+      if (!fStr) return null;
+      const b = (datos.bloqueos || []).find(item => {
+        const f = normFecha(item.Fecha ?? item.fecha ?? "");
+        const act = item.Bloqueado ?? item.bloqueado;
+        if (act === false || String(act).toLowerCase() === "false") return false;
+        return f === fStr;
+      });
+      if (b) return b.Motivo || b.motivo || "Fecha bloqueada por la veterinaria.";
+      return null;
+    }
+
+    function turnoOcupado(fStr, turnoId) {
+      const target = normTurno(turnoId);
+      return (datos.citas || []).some(c => {
+        if (esCancelada(c)) return false;
+        return normFecha(c.Fecha ?? c.fecha ?? "") === fStr && normTurno(c.Turno ?? c.turno ?? "") === target;
+      });
+    }
+
+    function cargarHorarioGlobalLocal() {
+      try {
+        const raw = localStorage.getItem(GLOBAL_HORARIO_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function turnosDelDia(fStr) {
+      const ini = s => { const m = String(s).match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : 0; };
+      const filasDia = (datos.horarios || []).filter(h => normFecha(h.Fecha ?? h.fecha ?? "") === fStr);
+      if (filasDia.length) {
+        return filasDia
+          .map(h => ({ id: normTurno(h.Turno ?? h.turno ?? ""), hora: String(h.Hora ?? h.hora ?? "").trim() }))
+          .filter(t => t.id && t.hora)
+          .sort((a, b) => ini(a.hora) - ini(b.hora));
+      }
+      const globalRemoto = Array.isArray(datos.horarioGlobal) && datos.horarioGlobal.length ? datos.horarioGlobal : cargarHorarioGlobalLocal();
+      if (globalRemoto.length) {
+        const normalizados = globalRemoto
+          .map(h => {
+            const id = normTurno(h.Turno ?? h.turno ?? h.id ?? "");
+            const hora = String(h.Hora ?? h.hora ?? (h.ini && h.fin ? `${h.ini} - ${h.fin}` : "")).trim();
+            return { id, hora };
+          })
+          .filter(t => t.id && t.hora)
+          .sort((a, b) => ini(a.hora) - ini(b.hora));
+        if (normalizados.length) return normalizados;
+      }
+      return TURNOS;
+    }
+
+    function pintarTurnos() {
+      const fStr = fechaCita.value;
+      turnosContainer.innerHTML = "";
+      turnoElegido = null;
+
+      if (!fStr) {
+        bloqueoMsg.classList.remove("show");
+        btnReservar.disabled = true;
+        return;
+      }
+
+      const motivo = buscarBloqueo(fStr);
+      if (motivo) {
+        bloqueoMsg.textContent = motivo;
+        bloqueoMsg.classList.add("show");
+        btnReservar.disabled = true;
+        return;
+      }
+
+      bloqueoMsg.classList.remove("show");
+      btnReservar.disabled = false;
+
+      turnosDelDia(fStr).forEach(t => {
+        const ocupado = turnoOcupado(fStr, t.id);
+        const pasado = turnoYaPaso(fStr, t.hora);
+        const noDisponible = ocupado || pasado;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "turno-btn";
+        btn.disabled = noDisponible;
+        btn.innerHTML = `
+          <div>
+            <div class="turno-title">${t.id}</div>
+            <div class="turno-hour">${t.hora}</div>
+          </div>
+          <span class="badge ${ocupado ? "badge-ocupado" : (pasado ? "badge-ocupado" : "badge-libre")}">
+            ${ocupado ? "Ocupado" : (pasado ? "Vencido" : "Disponible")}
+          </span>`;
+        if (!noDisponible) {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".turno-btn").forEach(el => el.classList.remove("selected"));
+            btn.classList.add("selected");
+            turnoElegido = t;
+          });
+        }
+        turnosContainer.appendChild(btn);
+      });
+    }
+
+    async function cargarRemoto() {
+      if (!GAS_URL || GAS_URL.includes("PEGA_AQUI")) return;
+      try {
+        const r = await fetch(GAS_URL, { method: "GET", cache: "no-store" });
+        if (!r.ok) return;
+        const data = await r.json();
+        if (data && typeof data === "object") {
+          if (Array.isArray(data.citas)) datos.citas = data.citas;
+          if (Array.isArray(data.bloqueos)) datos.bloqueos = data.bloqueos;
+          if (Array.isArray(data.horarios)) datos.horarios = data.horarios;
+          if (Array.isArray(data.horarioGlobal)) {
+            datos.horarioGlobal = data.horarioGlobal;
+            try { localStorage.setItem(GLOBAL_HORARIO_KEY, JSON.stringify(data.horarioGlobal)); } catch (_) {}
+          }
+          guardarCache();
+          pintarTurnos();
+        }
+      } catch (_) {}
+    }
+
+    function mostrarEstado(txt, tipo) {
+      estadoReserva.textContent = txt;
+      estadoReserva.className = `msg-box show ${tipo}`;
+    }
+
+    formReserva.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      estadoReserva.className = "msg-box";
+
+      const fStr = fechaCita.value;
+      if (!fStr || buscarBloqueo(fStr)) {
+        mostrarEstado("Elige una fecha válida y sin bloqueos.", "err");
+        return;
+      }
+      if (!turnoElegido) {
+        mostrarEstado("Selecciona uno de los turnos disponibles.", "err");
+        return;
+      }
+      if (turnoOcupado(fStr, turnoElegido.id)) {
+        mostrarEstado("Ese turno ya está ocupado. Selecciona otro.", "err");
+        pintarTurnos();
+        return;
+      }
+
+      datos.citas = (datos.citas || []).filter(c => {
+        const mismaFechaTurno = normFecha(c.Fecha ?? c.fecha ?? "") === fStr && normTurno(c.Turno ?? c.turno ?? "") === normTurno(turnoElegido.id);
+        return !(mismaFechaTurno && esCancelada(c));
+      });
+
+      const cita = {
+        id: "CITA-" + Math.floor(100000 + Math.random() * 900000),
+        fecha: fStr,
+        turno: turnoElegido.id,
+        hora: turnoElegido.hora,
+        servicio: SERVICIO_FIJO,
+        mascota: document.getElementById("nombreMascota").value.trim(),
+        dueno: document.getElementById("nombreDueno").value.trim(),
+        whatsapp: document.getElementById("telWhatsapp").value.trim(),
+        observaciones: document.getElementById("notasCita").value.trim(),
+        estado: "Agendada",
+        precio: 0
+      };
+
+      btnReservar.disabled = true;
+      btnReservar.textContent = "Agendando...";
+
+      datos.citas.push({
+        ID: cita.id,
+        Fecha: cita.fecha,
+        Turno: cita.turno,
+        Hora: cita.hora,
+        Servicio: cita.servicio,
+        Mascota: cita.mascota,
+        Dueno: cita.dueno,
+        WhatsApp: cita.whatsapp,
+        Observaciones: cita.observaciones,
+        Estado: cita.estado,
+        Precio: 0
+      });
+      guardarCache();
+      pintarTurnos();
+
+      try {
+        if (GAS_URL && !GAS_URL.includes("PEGA_AQUI")) {
+          await fetch(GAS_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "addCita", cita })
+          });
+        }
+        mostrarEstado(`Listo, ${cita.mascota} quedó agendado para el ${cita.fecha} (${cita.turno}). El valor se confirma al finalizar la sesión.`, "ok");
+        formReserva.reset();
+      } catch (_) {
+        mostrarEstado("Cita guardada localmente para sincronizar.", "ok");
+      } finally {
+        btnReservar.disabled = false;
+        btnReservar.textContent = "Agendar cita";
+      }
+    });
+
+    fechaCita.addEventListener("change", pintarTurnos);
+
+    
+    (function syncAcordeones() {
+      const esDesktop = window.matchMedia("(min-width: 801px)").matches;
+      document.querySelectorAll("details.acordeon").forEach(d => { d.open = esDesktop; });
+    })();
+
+    (function init() {
+      const now = new Date();
+      const hoy = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      fechaCita.min = hoy;
+      fechaCita.value = hoy;
+
+      cargarCache();
+      pintarTurnos();
+      cargarRemoto();
+
+      // Auto-sincronización cada 10 segundos (sin pisar si el usuario está escribiendo)
+      setInterval(() => {
+        if (document.hidden) return;
+        if (btnReservar.disabled) return;
+        const active = document.activeElement;
+        const escribiendo = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+        if (escribiendo) return;
+        cargarRemoto();
+      }, 10000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) cargarRemoto();
+      });
+    })();
+  </script>
+</body>
+</html>
